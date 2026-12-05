@@ -235,7 +235,7 @@ t() {
       NORMAL_ONLY) printf '%s' "Desktop macOS Only" ;;
       USERNAME_PROMPT) printf '%s' "New Username (Blank = Auto)" ;;
       REALNAME_PROMPT) printf '%s' "Display Name (Blank = Apple)" ;;
-      PASSWORD_PROMPT) printf '%s' "Enter New Admin Password" ;;
+      PASSWORD_PROMPT) printf '%s' "Enter New Admin Password (leave blank for 1234)" ;;
       INVALID_USERNAME)   printf '%s' "Use A-Z, a-z, 0-9, . _ -; Start with a letter or _" ;;
       INVALID_USER_ID) printf '%s' "Use an Unused UID from 501-60000" ;;
       USER_EXISTS) printf '%s' "User Already Exists" ;;
@@ -1996,10 +1996,7 @@ create_admin_user() {
     msg_debug_cmd dscl -f "$db" localhost -passwd "$record" "[REDACTED]"
     passwd_ok=1
   else
-    # 优先使用 stdin 管道传密，避免口令明文暴露在进程参数列表中
-    if printf '%s\n%s\n' "$admin_password" "$admin_password" | dscl -f "$db" localhost -passwd "$record" >/dev/null 2>&1; then
-      passwd_ok=1
-    elif dscl -f "$db" localhost -passwd "$record" "$password_arg" >/dev/null 2>&1; then
+    if [ -n "$password_arg" ] && dscl -f "$db" localhost -passwd "$record" "$password_arg" </dev/null >/dev/null 2>&1; then
       passwd_ok=1
     fi
   fi
